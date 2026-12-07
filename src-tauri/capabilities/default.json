@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for the violin practice application",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [
+        {
+          "sidecar": true,
+          "name": "../src-cpp/audio-engine"
+        }
+      ]
+    },
+    "shell:default"
+  ]
+}

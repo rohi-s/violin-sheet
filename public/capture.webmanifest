@@ -1,0 +1,43 @@
+{
+  "id": "/capture.html",
+  "name": "Violin Capture",
+  "short_name": "Capture",
+  "description": "Record practice takes and progress photos; they sync to your Violin Sheet timeline.",
+  "start_url": "/capture.html",
+  "scope": "/capture.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "/icons/capture-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/capture-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/capture-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Violin Sheet",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icons/icon-256.png",
+          "sizes": "256x256"
+        }
+      ]
+    }
+  ]
+}

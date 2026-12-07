@@ -1,0 +1,37 @@
+{
+  "name": "violin-sheet",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Violin practice companion for Hindustani + Western music: sargam & staff notation, lessons, exercises, trainers, recordings, home sync hub.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rohi-s/violin-sheet.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "test": "node tests/sheet.test.mjs && node tests/hinglish.test.mjs && node tests/reading.test.mjs && node tests/hub.test.mjs && node tests/listen.test.mjs && node tests/player.test.mjs && node tests/imposition.test.mjs && node tests/western-input.test.mjs && npm run test:sheet-ui && node tests/core.test.mjs && node tests/flux.test.mjs && npm run test:ui",
+    "test:sheet-ui": "node tests/ssr-run.mjs tests/sheet-ssr.jsx",
+    "test:ui": "node tests/ssr-run.mjs tests/ssr.jsx",
+    "hub": "vite build && node server/serve.mjs",
+    "hub:serve": "node server/serve.mjs",
+    "deploy:hub": "bash scripts/deploy-hub.sh",
+    "android": "bash android-app/build.sh && adb install -r android-app/build/violin-sheet.apk"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "@tauri-apps/plugin-shell": "^2.3.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-react": "^4.6.0",
+    "vite": "^7.0.4"
+  }
+}

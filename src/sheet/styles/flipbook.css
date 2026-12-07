@@ -1,0 +1,62 @@
+/* FlipBook: the booklet preview as a real book (components/FlipBook.jsx). */
+
+.fb { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; overflow-x: clip; }
+.fb-stage { width: 100%; display: flex; align-items: center; justify-content: center; perspective: 2400px; perspective-origin: 50% 40%; padding-top: 8px; }
+.fb-book {
+  position: relative; transform-style: preserve-3d; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  cursor: grab; outline: none; transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.25, 1);
+}
+.fb-book.dragging { cursor: grabbing; }
+.fb-book:focus-visible { box-shadow: 0 0 0 3px var(--accent); border-radius: 4px; }
+
+/* the paper under the leaves, with page edges showing how much is left on each side */
+.fb-stack { position: absolute; top: 0; background: #fbf9f4; border-radius: 2px; transition: opacity 0.3s; }
+.fb-stack.left { left: 0; }
+.fb-stack.right { left: 50%; }
+.fb-book::after { /* soft shadow the book casts on the table */
+  content: ""; position: absolute; left: 4%; right: 4%; bottom: -14px; height: 22px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.32), transparent 70%); filter: blur(4px); transform: translateZ(-1px); pointer-events: none;
+}
+
+.fb-leaf {
+  position: absolute; top: 0; left: 50%; transform-origin: left center; transform-style: preserve-3d;
+  transition: transform 0.76s cubic-bezier(0.32, 0.72, 0.24, 1);
+}
+.fb-book.dragging .fb-leaf { transition: none; }
+.fb-face {
+  position: absolute; inset: 0; overflow: hidden; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.fb-face.back { transform: rotateY(180deg); }
+.fb-page { transform-origin: 0 0; pointer-events: none; }
+.fb-page > * { width: 100%; height: 100%; }
+
+/* the fold: a little darker towards the spine */
+.fb-gutter { position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
+.fb-face.front .fb-gutter { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 45%, transparent); }
+.fb-face.back .fb-gutter { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 45%, transparent); }
+
+/* light falling across a lifting page */
+.fb-shade { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--lift, 0) * 0.34); }
+.fb-face.front .fb-shade { background: linear-gradient(to left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.2)); }
+.fb-face.back .fb-shade { background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.25)); }
+.fb-leaf.turn-fwd .fb-shade, .fb-leaf.turn-back .fb-shade { animation: fb-lift 0.76s ease-in-out both; }
+@keyframes fb-lift { 0% { opacity: 0; } 45% { opacity: 0.34; } 100% { opacity: 0; } }
+
+.fb-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.fb-bar .icon-btn:disabled { opacity: 0.35; }
+.fb-fs { border-radius: 999px; white-space: nowrap; }
+.fb-where { min-width: 150px; text-align: center; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.fb-hint { text-align: center; }
+
+.fb-full { position: fixed; inset: 0; z-index: 900; background: rgba(8, 10, 16, 0.88); display: flex; align-items: center; justify-content: center; padding: 18px; animation: fadein 0.25s ease both; }
+.fb-full .fb { height: 100%; justify-content: center; }
+.fb-full .fb-where { color: var(--ink); }
+.fb-full .fb { overflow: visible; }
+.fb-placeholder { text-align: center; padding: 28px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-leaf, .fb-book { transition-duration: 0.01s; }
+  .fb-leaf.turn-fwd .fb-shade, .fb-leaf.turn-back .fb-shade { animation: none; }
+}
+@media print { .fb, .fb-full { display: none !important; } }

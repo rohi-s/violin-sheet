@@ -1,0 +1,56 @@
+/* "Hear it, play it": violin answers, listening status, tuner, lend-the-mic. */
+
+.listen-status { display: flex; align-items: center; gap: 8px; color: var(--muted); line-height: 1.45; }
+.listen-status.live { color: var(--good); font-weight: 700; }
+.listen-status.wait { color: var(--ink-2); }
+.listen-status.bad { color: var(--danger); }
+.live-dot { position: relative; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--good); --ring: rgba(34, 197, 94, 0.55); --ring-to: 3.2; --ring-t: 1.6s; }
+.live-dot::after { border: 0; background: var(--ring); } /* a filled ping: a 2px border would thicken as it scales */
+
+/* violin answer panel */
+.va { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 14px; }
+.va.done { padding-bottom: 12px; }
+.va-icon { color: var(--muted); }
+.va-line { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink-2); }
+.va-live { font-family: var(--serif); font-weight: 800; font-size: 15px; }
+.va-dots { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 22px; }
+.va-dots > span:not(.va-now) { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+.va-dots > span.on { background: var(--good); border-color: var(--good); transform: scale(1.1); }
+.va-now { font-family: var(--serif); font-weight: 800; margin-left: 6px; }
+.va-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.va-toggle input { accent-color: var(--accent); }
+.va-result { font-size: 14.5px; line-height: 1.5; }
+.va-result.ok { color: var(--good); }
+.va-result.bad { color: var(--danger); }
+.va-result b { color: var(--ink); }
+.va-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.va-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card-2); }
+.va-chip b { font-family: var(--serif); font-size: 16px; }
+.va-chip small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.va-chip.ok { border-color: rgba(34, 197, 94, 0.45); background: var(--good-soft); }
+.va-chip.ok small { color: var(--good); }
+.va-chip.bad { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+.va-chip.bad small { color: var(--danger); }
+
+/* tuner */
+.tuner { display: flex; flex-direction: column; gap: 8px; padding: 6px 2px 2px; }
+.tuner-note { text-align: center; line-height: 1; }
+.tuner-note .serif { font-size: 64px; font-weight: 800; transition: color 0.2s; }
+.tuner-note sub { font-size: 18px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+.tuner.ok .tuner-note .serif { color: var(--good); }
+.tuner.near .tuner-note .serif { color: var(--accent); }
+.tuner.off .tuner-note .serif { color: var(--danger); }
+.tuner-sw { text-align: center; font-weight: 800; font-size: 17px; }
+.tuner-scale { position: relative; height: 26px; border-radius: 13px; background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(245, 165, 36, 0.18) 30%, rgba(34, 197, 94, 0.3) 45%, rgba(34, 197, 94, 0.3) 55%, rgba(245, 165, 36, 0.18) 70%, rgba(239, 68, 68, 0.22)); overflow: hidden; }
+.tuner-zero { position: absolute; left: 50%; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--ink-2); opacity: 0.5; }
+.tuner-needle { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2px var(--card); transition: left 0.08s linear; }
+
+.lv-meter { height: 8px; border-radius: 4px; background: var(--bg-2); overflow: hidden; }
+.lv-meter > div { height: 100%; background: linear-gradient(90deg, var(--good), var(--accent) 80%, var(--danger)); transition: width 0.08s linear; }
+
+/* phone: lend the mic */
+.mic-card .mic-orb { width: 92px; height: 92px; margin: 6px auto 2px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); color: var(--muted); border: 2px solid var(--line-2); }
+.mic-card.on .mic-orb { position: relative; color: var(--good); border-color: var(--good); --ring: rgba(34, 197, 94, 0.55); --ring-to: 1.22; --ring-t: 1.8s; --ring-inset: -2px; }
+.mic-banner { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0 4px; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(34, 197, 94, 0.4); background: var(--good-soft); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; }
+.mic-banner b { color: var(--good); white-space: nowrap; }
+.mic-b-icon { font-size: 18px; }

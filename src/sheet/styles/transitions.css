@@ -1,0 +1,106 @@
+/* Page transitions + the loading states of lazily loaded pages (SheetApp).
+
+   SheetApp puts the page on <main> with classes saying how it got there:
+     pg-load | pg-forward | pg-back | pg-tab | pg-fade   (pg-tab = a nav-bar tab, pg-fade = a sibling swap)
+     pg-first  — first visit of this route in the session: the card stagger may run
+     pg-vt     — a View Transition animates this change (no CSS entry animation then)
+   During a View Transition <html> has vt-run + vt-<dir>; the outgoing <main> is
+   named vs-out, the incoming one vs-in, and the title that morphs vs-title. */
+
+/* ---------- CSS fallback (no View Transitions API) ----------
+   Overrides sheet.css's .page / .page.detail entrance (which always slid in from
+   the right). Fill BACKWARDS only, like sheet.css: a transform left behind would
+   trap position: fixed children. */
+.shell > main.pg-forward > .page { animation: vs-in-right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.shell > main.pg-back > .page { animation: vs-in-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.shell > main:is(.pg-tab, .pg-fade) > .page { animation: vs-fade-in 0.2s ease-out backwards; }
+.shell > main.pg-vt > .page { animation: none; }
+
+/* The big card stagger is a first-visit flourish: coming back to a page (Back,
+   a tab you already opened) shows it at once. */
+.shell > main:not(.pg-first) .stagger > * { animation: none; }
+
+@keyframes vs-in-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes vs-in-left { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes vs-out-left { to { opacity: 0; transform: translateX(-32px); } }
+@keyframes vs-out-right { to { opacity: 0; transform: translateX(32px); } }
+@keyframes vs-fade-in { from { opacity: 0; } }
+@keyframes vs-fade-out { to { opacity: 0; } }
+
+/* ---------- View Transitions ---------- */
+/* The app chrome keeps still and stays on top of the moving pages. */
+html.vt-run .topbar { view-transition-name: vs-top; }
+html.vt-run .nav { view-transition-name: vs-nav; }
+html.vt-run .fab { view-transition-name: vs-fab; }
+html.vt-run .dock { view-transition-name: vs-dock; }
+html.vt-run .dock-handle { view-transition-name: vs-dockh; }
+html.vt-run .toasts { view-transition-name: vs-toasts; }
+html.vt-run .rt-strip { view-transition-name: vs-strip; } /* the routine session strip (sticky) */
+
+/* everything else (background, banners) switches at once */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+
+::view-transition-group(vs-top), ::view-transition-group(vs-nav), ::view-transition-group(vs-fab),
+::view-transition-group(vs-dock), ::view-transition-group(vs-dockh), ::view-transition-group(vs-toasts), ::view-transition-group(vs-strip) { animation: none; z-index: 3; }
+::view-transition-old(vs-top), ::view-transition-old(vs-nav), ::view-transition-old(vs-fab),
+::view-transition-old(vs-dock), ::view-transition-old(vs-dockh), ::view-transition-old(vs-toasts), ::view-transition-old(vs-strip) { display: none; }
+::view-transition-new(vs-top), ::view-transition-new(vs-nav), ::view-transition-new(vs-fab),
+::view-transition-new(vs-dock), ::view-transition-new(vs-dockh), ::view-transition-new(vs-toasts), ::view-transition-new(vs-strip) { animation: none; }
+
+/* pages: separate groups, each stays where it was on screen (old scroll / new scroll) */
+::view-transition-group(vs-out), ::view-transition-group(vs-in) { z-index: 1; animation: none; }
+::view-transition-old(vs-out) { animation: vs-fade-out 0.16s ease-in both; }
+::view-transition-new(vs-in) { animation: vs-fade-in 0.22s ease-out 0.04s both; }
+:root.vt-forward::view-transition-old(vs-out) { animation: vs-out-left 0.18s cubic-bezier(0.4, 0, 1, 1) both; }
+:root.vt-forward::view-transition-new(vs-in) { animation: vs-in-right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
+:root.vt-back::view-transition-old(vs-out) { animation: vs-out-right 0.18s cubic-bezier(0.4, 0, 1, 1) both; }
+:root.vt-back::view-transition-new(vs-in) { animation: vs-in-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
+
+/* the page title (or the tapped card's title) morphs into the new header */
+::view-transition-group(vs-title) { z-index: 2; animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* scale by height, keep the text's aspect ratio (no squashed letters), left-aligned */
+::view-transition-old(vs-title), ::view-transition-new(vs-title) { height: 100%; width: auto; animation-duration: 0.32s; }
+::view-transition-old(vs-title):only-child { animation: vs-fade-out 0.14s ease-in both; }
+::view-transition-new(vs-title):only-child { animation: vs-fade-in 0.22s ease-out 0.06s both; }
+
+/* ---------- loading ---------- */
+/* a page whose code is still on its way: the old page stays, this bar shows */
+.route-progress {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 100; height: 3px; overflow: hidden; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.route-progress::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: vs-progress 0.9s ease-in-out infinite;
+}
+@keyframes vs-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* first page of a visit: a quiet skeleton shaped like a page head + cards.
+   It fades in after a beat, so a fast load never flashes it. */
+.page-skel { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; min-height: 70vh; animation: vs-fade-in 0.3s ease 0.15s backwards; }
+.page-skel .sk {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--bg-2) 0%, color-mix(in srgb, var(--bg-2) 55%, var(--card)) 50%, var(--bg-2) 100%) 0 0 / 200% 100%;
+  animation: vs-shimmer 1.4s linear infinite;
+}
+.page-skel .sk-kicker { width: 22%; height: 11px; }
+.page-skel .sk-title { width: 58%; height: 30px; border-radius: 12px; }
+.page-skel .sk-sub { width: 80%; height: 13px; margin-bottom: 8px; }
+.page-skel .sk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.page-skel .sk-card { height: 118px; border-radius: 18px; }
+@keyframes vs-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* a page sliding in must never widen the document (phones would pan sideways mid-slide);
+   clip, not hidden — no scroll container, so sticky bars inside keep working */
+.shell > main { overflow-x: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .shell > main > .page { animation: none !important; }
+  .page-skel .sk, .route-progress::before { animation: none; }
+}
+@media print {
+  .route-progress, .page-skel { display: none !important; }
+}

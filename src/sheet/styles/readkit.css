@@ -1,0 +1,150 @@
+/* Read-music teaching pieces (components/ReadKit.jsx). */
+:root { --rk-line: #1d4ed8; --rk-space: #b45309; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rk-line: #93c5fd; --rk-space: #fbbf24; } }
+:root[data-theme="dark"] { --rk-line: #93c5fd; --rk-space: #fbbf24; }
+
+.rk-paper { background: #fffdf8; border-radius: 14px; padding: 8px 6px; overflow-x: auto; scrollbar-width: none; color: #1d1a14; }
+.rk-paper::-webkit-scrollbar { display: none; }
+.rk-cap { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin-top: 8px; }
+
+/* annotated staff */
+.rk-ann { margin: 0; }
+.rk-canvas { position: relative; margin: 0 auto; }
+.rk-pins { position: relative; }
+.rk-pin {
+  position: absolute; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--accent); color: #fff; font: 800 12px/22px var(--sans); cursor: pointer; z-index: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.15s ease, background 0.15s ease;
+}
+.rk-pin i { position: absolute; left: 50%; top: 22px; width: 0; border-left: 1.5px dashed var(--accent); opacity: 0.6; }
+.rk-pin:hover, .rk-pin.on { transform: translateX(-50%) scale(1.15); background: #15803d; }
+.rk-pin.on i { border-left-color: #15803d; opacity: 1; }
+.rk-legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.rk-legend li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); cursor: pointer; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.rk-legend li b { color: var(--ink); }
+.rk-legend li.on { border-color: var(--good); background: var(--good-soft); }
+.rk-num { flex: none; font-size: 18px; line-height: 1.2; color: var(--accent); font-weight: 800; }
+
+/* note value chart */
+.rk-values { display: grid; gap: 8px; }
+.rk-values-head { line-height: 1.5; }
+.rk-value {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "sym main" "facts facts" "rest rest"; gap: 6px 12px; align-items: center;
+  text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer;
+}
+.rk-value:hover { border-color: var(--accent); }
+.rk-v-sym { grid-area: sym; background: #fffdf8; border-radius: 10px; display: flex; justify-content: center; color: #1d1a14; min-height: 70px; align-items: center; overflow: hidden; }
+.rk-v-main { grid-area: main; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rk-v-main b { font-size: 16px; }
+.rk-v-lasts { font-size: 13.5px; color: var(--ink-2); font-weight: 700; }
+.rk-v-facts { grid-area: facts; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.rk-v-facts small, .rk-sym-say small, .rk-v-rest small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+.rk-v-facts code, .rk-compare code { font-family: var(--sans); font-weight: 800; background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 1px 7px; }
+.rk-v-rest { grid-area: rest; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.rk-v-rest > :first-child { flex: none; width: 78px; overflow: hidden; background: #fffdf8; border-radius: 8px; color: #1d1a14; }
+.rk-v-rest small { flex: 1; min-width: 0; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+@media (max-width: 719px) { .rk-value { padding: 8px 10px; } .rk-v-facts { gap: 4px 18px; } }
+@media (min-width: 720px) {
+  .rk-value { grid-template-columns: 110px minmax(0, 1.2fr) minmax(0, 1fr) 150px; grid-template-areas: "sym main facts rest"; }
+  .rk-v-facts { flex-direction: column; }
+  .rk-v-rest { flex-direction: column; text-align: center; gap: 2px; }
+}
+
+/* a bar = 4 beats, split into notes */
+.rk-beats { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-2); }
+.rk-beat { border-right: 2px solid var(--line-2); }
+.rk-beat:last-child { border-right: 0; }
+.rk-notes { position: absolute; inset: 3px; display: flex; gap: 2px; }
+.rk-notes i { flex: 1; border-radius: 4px; background: var(--accent); opacity: 0.85; }
+
+/* anatomy */
+.rk-anat { margin: 0; }
+.rk-anat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 720px) { .rk-anat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rk-anat-fig { background: #fffdf8; border-radius: 14px; color: #1d1a14; padding: 6px 6px 10px; display: flex; flex-direction: column; align-items: center; }
+.rk-anat-fig svg { width: 100%; max-width: 190px; height: auto; }
+.rk-anat-t { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.rk-anat-t b { font-size: 14px; }
+.rk-anat-t span { font-size: 12.5px; color: #4a4437; font-weight: 700; }
+.rk-lbl line { stroke: #b45309; stroke-width: 1.4; }
+.rk-lbl circle { fill: #b45309; }
+.rk-lbl text { font: 700 13px var(--sans); fill: #7c2d12; }
+.rk-fig { font: 800 12.5px var(--sans); fill: #4a4437; }
+
+/* staff map */
+.rk-map { margin: 0; }
+.rk-key { font-weight: 800; }
+.rk-key.line { color: var(--rk-line); }
+.rk-key.space { color: var(--rk-space); }
+
+/* symbol cards */
+.rk-symbols { display: grid; gap: 8px; }
+.rk-sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rk-sym { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.rk-sym-draw { background: #fffdf8; border-radius: 10px; min-height: 74px; display: flex; align-items: center; justify-content: center; color: #1d1a14; overflow: hidden; }
+.rk-glyph { font-family: var(--music), var(--sans); font-size: 34px; }
+.rk-sym-name { font-weight: 800; font-size: 14.5px; }
+.rk-sym-mean { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.rk-sym-say { font-size: 13.5px; font-weight: 700; }
+
+/* sargam ↔ staff */
+.rk-compare { display: grid; gap: 6px; }
+.rk-cmp-head, .rk-cmp-row { display: grid; grid-template-columns: minmax(84px, 0.8fr) minmax(0, 1.4fr) minmax(70px, 0.8fr); gap: 10px; align-items: center; }
+.rk-cmp-head { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 800; padding: 0 4px; }
+.rk-cmp-row { padding: 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.rk-cmp-sargam { font-size: 15px; justify-self: start; }
+.rk-cmp-staff { background: #fffdf8; border-radius: 8px; color: #1d1a14; overflow: hidden; display: flex; justify-content: center; }
+.rk-cmp-say { font-weight: 800; font-size: 14.5px; }
+.rk-cmp-say small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); }
+
+/* chapter text blocks */
+.ch-intro { font-size: 16px; line-height: 1.6; color: var(--ink); font-weight: 600; }
+.ch-p { font-size: 15.5px; line-height: 1.7; color: var(--ink-2); margin: 0; }
+.ch-p b { color: var(--ink); }
+.ch-key { border-left: 4px solid var(--accent); background: var(--card-2); border-radius: 12px; padding: 10px 14px; font-size: 15px; line-height: 1.6; }
+.ch-key .kicker { margin-bottom: 2px; }
+.ch-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+
+/* fingerboard chart */
+.rk-fb { margin: 0; }
+.rk-fb svg { width: 100%; max-width: 420px; display: block; margin: 0 auto; background: #fffdf8; border-radius: 14px; }
+.rk-fb-board { fill: #2b2520; }
+.rk-fb-nut { fill: #e7e2d6; }
+.rk-fb-line { stroke: #d6cfc0; }
+.rk-fb-str { font: 800 16px var(--sans); fill: #1d1a14; }
+.rk-fb-strsub { font: 700 9.5px var(--sans); fill: #6b6455; text-transform: uppercase; letter-spacing: 0.05em; }
+.rk-fb-side { font: 700 10px var(--sans); fill: #6b6455; }
+.rk-fb-touch { fill: rgba(251, 191, 36, 0.35); stroke: #f59e0b; stroke-width: 1.5; }
+.rk-fb-dot { cursor: pointer; }
+.rk-fb-dot circle { fill: #b45309; stroke: #fffdf8; stroke-width: 2; }
+.rk-fb-dot circle.open { fill: #fffdf8; stroke: #b45309; stroke-width: 2.5; }
+.rk-fb-dot circle.extra { fill: #78350f; stroke: #fbbf24; stroke-dasharray: 3 2.5; }
+.rk-fb-dot:hover circle { fill: #15803d; }
+.rk-fb-dot:hover circle.open { stroke: #15803d; fill: #fffdf8; }
+.rk-fb-num { font: 800 12.5px var(--sans); fill: #fff; pointer-events: none; }
+.rk-fb-dot circle.open + .rk-fb-num { fill: #b45309; }
+.rk-fb-name { font: 800 12.5px var(--sans); fill: #f5f0e6; pointer-events: none; paint-order: stroke; stroke: #2b2520; stroke-width: 3px; }
+.rk-fb-sw { font: 700 10.5px var(--sans); fill: #fbbf24; pointer-events: none; paint-order: stroke; stroke: #2b2520; stroke-width: 3px; }
+.rk-fb-key { background: rgba(251, 191, 36, 0.35); border: 1.5px solid #f59e0b; border-radius: 8px; padding: 0 6px; font-weight: 700; }
+
+/* circle of fifths */
+.rk-circle { margin: 0; display: grid; gap: 10px; }
+@media (min-width: 720px) { .rk-circle { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: center; } .rk-circle .rk-cap { grid-column: 1 / -1; } }
+.rk-circle svg { width: 100%; max-width: 340px; display: block; margin: 0 auto; }
+.rk-c-ring { fill: var(--card-2); stroke: var(--line-2); }
+.rk-c-hole { fill: var(--card); stroke: var(--line); }
+.rk-c-mid { font: 700 11px var(--sans); fill: var(--muted); }
+.rk-c-key { cursor: pointer; }
+.rk-c-key circle { fill: var(--card); stroke: var(--line-2); stroke-width: 1.5; transition: fill 0.15s; }
+.rk-c-key circle.min { fill: var(--bg-2); }
+.rk-c-key.easy > circle:first-of-type { stroke: var(--good); stroke-width: 2.5; }
+.rk-c-key.on circle { fill: var(--accent); stroke: var(--accent); }
+.rk-c-key.on text { fill: #fff; }
+.rk-c-maj { font: 800 14px var(--sans); fill: var(--ink); pointer-events: none; }
+.rk-c-n { font: 700 9.5px var(--sans); fill: var(--muted); pointer-events: none; }
+.rk-c-min { font: 700 11.5px var(--sans); fill: var(--ink-2); pointer-events: none; }
+.rk-c-info { display: grid; gap: 6px; }
+.rk-c-title { font-size: 16px; }
+.rk-c-easy { color: var(--good); font-weight: 800; }
+
+.rk-fb-keys { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }

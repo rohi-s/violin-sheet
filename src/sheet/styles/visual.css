@@ -1,0 +1,210 @@
+/* ============ Visual lessons (animated technique tutorials) ============ */
+
+.vis-page { --vis-hue: 38; }
+.vis-stage {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(420px 200px at 85% -10%, hsl(var(--vis-hue) 85% 55% / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--card-2), var(--bg-2));
+  box-shadow: var(--shadow);
+  padding: 6px;
+  overflow: hidden;
+}
+.vis-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.vis-svg text { font-family: var(--sans); }
+
+.vis-lbl { font-size: 10px; font-weight: 700; fill: var(--muted); }
+.vis-lbl.hot { fill: var(--accent); }
+.vis-lbl.good { fill: var(--good); }
+.vis-lbl.bad { fill: var(--danger); }
+.vis-lbl.strong { fill: var(--ink); font-size: 12px; font-weight: 800; }
+.vis-big { font-size: 20px; font-weight: 800; fill: var(--ink); font-family: var(--serif); }
+.vis-mid { font-size: 13px; font-weight: 800; fill: var(--ink); }
+
+.vis-string { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vis-string.dead { opacity: 0.35; }
+.vis-string.hot { stroke: var(--accent); }
+.vis-lens { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.45; }
+.vis-puff { fill: none; stroke: var(--info); stroke-width: 2; }
+.vis-tap { cursor: pointer; }
+.vis-tap:active { opacity: 0.8; }
+
+.vis-pill rect { fill: var(--raise); stroke: var(--line-2); }
+.vis-pill text { font-size: 10px; font-weight: 900; fill: var(--muted); letter-spacing: 0.6px; }
+.vis-pill.on.good rect { fill: var(--good); stroke: var(--good); }
+.vis-pill.on.hot rect { fill: var(--accent); stroke: var(--accent); }
+.vis-pill.on.bad rect { fill: var(--danger); stroke: var(--danger); }
+.vis-pill.on text { fill: #fff; }
+.vis-pill.on.hot text { fill: var(--accent-ink); }
+
+.vis-scope rect { fill: var(--bg); stroke: var(--line-2); }
+.vis-scope path { fill: none; stroke: var(--info); stroke-width: 2; stroke-linejoin: round; }
+.vis-scope.hot rect { stroke: var(--accent); stroke-width: 1.5; }
+
+.vis-spot-ring { fill: none; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: vis-ping 1.6s ease-out infinite; }
+.vis-spot-core { fill: var(--accent); opacity: 0.13; }
+.vis-spot.info .vis-spot-ring { stroke: var(--info); }
+.vis-spot.info .vis-spot-core { fill: var(--info); }
+.vis-spot.bad .vis-spot-ring { stroke: var(--danger); }
+.vis-spot.bad .vis-spot-core { fill: var(--danger); }
+.vis-spot { pointer-events: none; }
+
+.vis-hot-zone { cursor: pointer; }
+.vis-hot-zone circle.hz { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.vis-hot-zone text { font-size: 10px; font-weight: 900; fill: var(--accent); }
+.vis-hot-zone.on circle.hz { fill: var(--accent); }
+.vis-hot-zone.on text { fill: var(--accent-ink); }
+.vis-hot-zone.done circle.hz { fill: var(--good); stroke: var(--good); }
+.vis-hot-zone.done text { fill: #fff; }
+
+.vis-fade { transition: opacity 0.35s ease; }
+
+/* narration */
+.vis-narr { position: relative; overflow: hidden; }
+.vis-narr .vn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vis-narr .vn-body { animation: vis-in 0.4s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.vis-narr .vn-title { font-family: var(--serif); font-size: 19px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.2px; }
+.vis-narr .vn-text { margin: 0; color: var(--ink-2); line-height: 1.6; font-size: 15px; }
+.vis-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.vis-dots button {
+  width: 22px; height: 6px; border-radius: 3px; border: 0; padding: 0;
+  background: var(--line-2); transition: background 0.2s ease, width 0.2s ease;
+}
+.vis-dots button.seen { background: hsl(var(--vis-hue) 70% 50% / 0.5); }
+.vis-dots button.on { background: var(--accent); width: 34px; }
+.vis-auto-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transform-origin: left; }
+.vis-auto-bar.run { animation: vis-grow linear forwards; }
+
+.vis-controls .seg { flex-wrap: wrap; }
+.vis-slider { display: flex; flex-direction: column; gap: 4px; }
+.vis-slider .vs-label { font-size: 13px; font-weight: 800; }
+.vis-slider .vs-val { font-size: 12px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.vis-slider .vs-ends { font-size: 11px; color: var(--muted); }
+
+.vis-verdict { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line-2); background: var(--bg-2); transition: border-color 0.25s ease, background 0.25s ease; }
+.vis-verdict .vv-emoji { font-size: 26px; line-height: 1; }
+.vis-verdict.good { border-color: rgba(34, 197, 94, 0.45); background: var(--good-soft); }
+.vis-verdict.bad { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
+.vis-verdict.warn { border-color: rgba(245, 165, 36, 0.45); background: rgba(245, 165, 36, 0.09); }
+.vis-verdict strong { display: block; margin-bottom: 2px; }
+
+.vis-checklist { display: flex; flex-direction: column; gap: 6px; }
+.vis-checklist button {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  border: 1px solid var(--line); background: var(--bg-2); border-radius: 12px; padding: 9px 12px;
+  font-size: 14px; font-weight: 700; transition: border-color 0.15s ease, background 0.15s ease;
+}
+.vis-checklist button.on { border-color: var(--accent); }
+.vis-checklist .box { width: 22px; height: 22px; flex: none; border-radius: 7px; border: 2px solid var(--line-2); display: grid; place-items: center; color: transparent; }
+.vis-checklist button.done .box { background: var(--good); border-color: var(--good); color: #fff; }
+
+/* carousel + watch card */
+.vis-rail {
+  display: flex; gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 16px 12px;
+  margin: 0 -16px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.vis-rail::-webkit-scrollbar { display: none; }
+.vis-tile {
+  flex: 0 0 66%;
+  max-width: 250px;
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.vis-tile:active { transform: scale(0.97); }
+.vis-tile:hover { border-color: var(--line-2); }
+.vis-tile .vt-art {
+  height: 112px;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(200px 120px at 80% 0%, hsl(var(--h) 85% 58% / 0.35), transparent 70%),
+    linear-gradient(160deg, hsl(var(--h) 45% 22%), hsl(var(--h) 35% 12%));
+  position: relative;
+}
+:root[data-theme="light"] .vis-tile .vt-art {
+  background:
+    radial-gradient(200px 120px at 80% 0%, hsl(var(--h) 90% 60% / 0.35), transparent 70%),
+    linear-gradient(160deg, hsl(var(--h) 60% 90%), hsl(var(--h) 45% 82%));
+}
+.vis-tile .vt-art svg { width: 108px; height: 90px; }
+.vis-tile .vt-done { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; }
+.vis-tile .vt-body { padding: 10px 12px 12px; }
+.vis-tile .vt-title { font-weight: 800; font-size: 15px; color: var(--ink); }
+.vis-tile .vt-blurb { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.vis-watch {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%;
+  text-align: left;
+  border-radius: 20px;
+  padding: 12px;
+  border: 1px solid hsl(var(--h) 70% 55% / 0.45);
+  background:
+    radial-gradient(300px 140px at 100% 0%, hsl(var(--h) 85% 55% / 0.22), transparent 70%),
+    linear-gradient(135deg, var(--card-2), var(--card));
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+.vis-watch:active { transform: scale(0.98); }
+.vis-watch .vw-art {
+  width: 84px; height: 72px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  background: linear-gradient(160deg, hsl(var(--h) 45% 22%), hsl(var(--h) 35% 12%));
+}
+:root[data-theme="light"] .vis-watch .vw-art { background: linear-gradient(160deg, hsl(var(--h) 60% 90%), hsl(var(--h) 45% 82%)); }
+.vis-watch .vw-art svg { width: 70px; height: 58px; }
+.vis-watch .vw-play {
+  width: 40px; height: 40px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(242, 113, 28, 0.35);
+}
+
+/* thumbnails (tiny looping CSS animations; global reduced-motion rule stops them) */
+.th-ink { stroke: hsl(var(--h) 30% 92%); }
+:root[data-theme="light"] .th-ink { stroke: hsl(var(--h) 40% 22%); }
+.th-fill { fill: hsl(var(--h) 30% 92%); }
+:root[data-theme="light"] .th-fill { fill: hsl(var(--h) 40% 22%); }
+.th-acc { stroke: var(--accent); }
+.th-accf { fill: var(--accent); }
+.th-bob { animation: th-bob 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.th-sway { animation: th-sway 2.4s ease-in-out infinite alternate; transform-box: view-box; }
+.th-slide { animation: th-slide 2.2s ease-in-out infinite alternate; }
+.th-rock { animation: th-rock 0.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.th-draw { stroke-dasharray: 160; animation: th-draw 2.6s ease-in-out infinite; }
+.th-pulse { animation: th-pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* Thumbnails play twice when they appear, then rest in their last pose — and come alive while
+   their card is hovered or focused. Animated SVG parts can't run on the compositor in Firefox, so
+   never-ending ones rebuilt the whole page every frame (2026-11-21). */
+:is(.th-bob, .th-sway, .th-slide, .th-rock, .th-draw, .th-pulse) { animation-iteration-count: 2; animation-fill-mode: forwards; }
+:is(.vis-tile, .vis-watch):is(:hover, :focus-visible) :is(.th-bob, .th-sway, .th-slide, .th-rock, .th-draw, .th-pulse) { animation-iteration-count: infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vis-spot-ring { animation: none !important; opacity: 0.85; }
+  .vis-auto-bar.run { animation: none !important; transform: scaleX(1); opacity: 0.5; }
+}
+
+@keyframes vis-ping { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes vis-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vis-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes th-bob { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@keyframes th-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes th-slide { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@keyframes th-rock { from { transform: rotate(-10deg); } to { transform: rotate(4deg); } }
+@keyframes th-draw { 0% { stroke-dashoffset: 160; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes th-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.6; } }

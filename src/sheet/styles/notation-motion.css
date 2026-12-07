@@ -1,0 +1,106 @@
+/* Play-along motion (components/Notation.jsx, SongStaff.jsx) and the song staff's
+   sheet-music layout. One cursor glides from note to note on the audio clock;
+   it is moved with transform/opacity only. Reduced motion → the discrete
+   highlight in sheet.css (the cursor isn't rendered at all). */
+
+/* ---------- sargam: the gliding cursor ---------- */
+.notation { position: relative; }
+.n-cursor {
+  position: absolute; left: 0; top: 0;
+  width: var(--cw, 26px); height: var(--ch, 34px);
+  border-radius: 9px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 75%, transparent), 0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent);
+  will-change: transform, opacity;
+}
+/* swaras paint above the cursor; their own per-note "jump" highlight is off while it glides */
+.notation.gliding .n-part { z-index: 1; }
+.notation.gliding .n-part.active { background: none; color: inherit; transform: none; box-shadow: none; }
+.notation.gliding .n-part.active .n-west { color: inherit; opacity: 1; }
+.notation.gliding .n-part.lit { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* the current bar's mark (bar number, or ×/2/0/3) lights up with a gentle pulse */
+.n-bar.now .n-mark { color: var(--accent); animation: n-mark-pulse 0.6s ease-out; }
+@keyframes n-mark-pulse {
+  0% { transform: translateX(-50%) scale(1); }
+  35% { transform: translateX(-50%) scale(1.45); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* ---------- staff: one sheet of music, systems flowing down it ---------- */
+.song-staff .ss-paper {
+  position: relative;
+  gap: 2px;
+  background: #fffdf6;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px 4px 4px;
+}
+.ss-system .n-section-name { margin: 6px 0 0 8px; }
+.ss-staff { position: relative; z-index: 1; overflow-x: auto; overflow-y: hidden; }
+.ss-staff svg { display: block; }
+.ss-cursor {
+  position: absolute; left: 0; top: 0;
+  width: 24px; height: 60px;
+  border-radius: 7px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(234, 88, 12, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(234, 88, 12, 0.45);
+  will-change: transform, opacity;
+}
+.staff-svg .bar-no.now { animation: ss-bar-pulse 0.7s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes ss-bar-pulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+/* course examples (StaffDemo): every system on one sheet */
+.staff-sheet { position: relative; }
+.staff-sheet > svg { position: relative; z-index: 1; }
+
+/* printed: no paper card, just the music */
+:is(.print-paper, .bk-ink) .song-staff .ss-paper { background: none; border: 0; border-radius: 0; padding: 0; gap: var(--line-gap, 1.6mm); }
+
+@media (prefers-reduced-motion: reduce) {
+  .n-bar.now .n-mark, .staff-svg .bar-no.now { animation: none; }
+}
+
+/* Repeater (NotationPlayer) */
+.icon-btn.rep-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.rep-round { color: var(--accent); }
+.rep-panel { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.rep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rep-lbl { min-width: 76px; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.rep-row select { min-width: 0; flex: 1 1 140px; max-width: 220px; }
+.rep-foot { justify-content: flex-end; }
+.rep-tip { flex: 1 1 180px; }
+.rep-note { margin: -4px 0 0 84px; }
+.pa-short { display: none; }
+.player .grow { min-width: 0; }
+.player .grow .small.muted { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .pa-long { display: none; }
+  .pa-short { display: inline; }
+  .rep-lbl { min-width: 0; width: 100%; }
+  .rep-row select { flex: 1 1 40%; max-width: none; }
+  .rep-tip { display: none; }
+  .rep-panel { gap: 6px; }
+  .rep-note { margin: -2px 0 0; }
+}
+.player .grow strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player .grow > .row { min-width: 0; flex-wrap: nowrap; }
+.player .grow .small.muted { white-space: nowrap; }
+@media (max-width: 480px) { .rep-range { display: none; } }
+/* narrow phones: buttons on one line, the status (what's playing, round, BPM) on its own line below */
+@media (max-width: 480px) {
+  .player > .row:first-child { flex-wrap: wrap; row-gap: 6px; }
+  .player > .row:first-child > .grow { order: 9; flex: 1 0 100%; padding: 0 4px; }
+  .player > .row:first-child > .grow + .btn { margin-left: auto; }
+  .rep-range { display: inline; }
+}

@@ -1,0 +1,389 @@
+/* Print preview + printed output. The paper always uses light "ink on paper"
+   tokens, whatever the app theme; .bw makes every colour black. */
+
+.print-stage { background: var(--bg-2); border-radius: 16px; padding: 8px; overflow: hidden; }
+/* "ink on paper" tokens: the pages-layout sheet and every booklet surface */
+.print-paper, .bk-ink {
+  color: #161616;
+  --ink: #161616; --ink-2: #3a3a3a; --muted: #666; --accent: #a8570a; --accent-2: #b4410c; --accent-ink: #fff;
+  --line: rgba(0, 0, 0, 0.12); --line-2: rgba(0, 0, 0, 0.28); --bg: #fff; --bg-2: #f2f2f2; --card: #fff; --card-2: #fafafa;
+  --good: #15803d; --info: #1d4ed8; --emblem-fill: rgba(168, 87, 10, 0.07);
+  font-family: var(--sans);
+}
+.print-paper {
+  margin: 0 auto; background-color: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  background-origin: content-box; background-clip: border-box; background-repeat: repeat-y;
+}
+.print-paper.bw, .bk-ink.bw { --accent: #000; --accent-2: #000; --muted: #333; --ink-2: #222; --good: #000; --info: #000; --emblem-fill: rgba(0, 0, 0, 0.04); }
+.print-content { position: relative; }
+
+/* song sheet */
+.ps-song { display: flex; flex-direction: column; gap: 10px; }
+.ps-song + .ps-song { margin-top: 18px; }
+.ps-newpage { break-before: page; }
+.ps-head { border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 4px; break-after: avoid; }
+.ps-head h1 { font-family: var(--serif); font-size: 26px; font-weight: 800; margin: 0; line-height: 1.15; color: var(--ink); }
+.ps-version { font-weight: 600; font-size: 19px; color: var(--ink-2); }
+.ps-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.ps-tags { font-size: 12px; font-weight: 700; letter-spacing: 0.2px; color: var(--accent); margin-top: 6px; }
+.ps-small { font-size: 11px; color: var(--muted); }
+.ps-legend { font-size: 10.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+.ps-how { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.ps-staff { break-inside: avoid; }
+.ps-foot { margin-top: 18px; font-size: 9px; color: var(--muted); text-align: right; letter-spacing: 0.3px; }
+
+/* spacing the learner sets (Print → Space between lines / before the staff): --line-gap, --staff-gap on .ps-song */
+:is(.print-paper, .bk-ink) .notation { gap: calc(var(--line-gap, 2mm) + 1mm); }
+:is(.print-paper, .bk-ink) .notation .stack-sm { gap: var(--line-gap, 2mm); }
+:is(.print-paper, .bk-ink) .n-line { background: none !important; border-color: var(--line) !important; box-shadow: none !important; break-inside: avoid; cursor: default; }
+:is(.print-paper, .bk-ink) .n-section-name { break-after: avoid; }
+:is(.print-paper, .bk-ink) .n-part.active, :is(.print-paper, .bk-ink) .n-part.lit { background: none !important; }
+
+/* lines for notes */
+.ps-notes { margin-top: 10px; break-inside: avoid; }
+.ps-rule { height: 26px; border-bottom: 1px solid var(--line-2); }
+
+/* tables: ladder + log */
+.ps-table { width: 100%; border-collapse: collapse; font-size: 12px; break-inside: avoid; }
+.ps-table th, .ps-table td { border: 1px solid var(--line-2); padding: 5px 6px; text-align: center; }
+.ps-table th { background: var(--bg-2); font-weight: 800; }
+.ps-log td { height: 58px; }
+.ps-log th:first-child, .ps-log td:first-child { width: 44px; }
+.ps-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--ink-2); border-radius: 3px; }
+.ps-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ps-bigbox { border: 1px solid var(--line-2); border-radius: 6px; min-height: 120px; padding: 6px 8px; }
+
+/* blank manuscript */
+.ps-fields { display: flex; flex-wrap: wrap; gap: 6px 16px; border-bottom: 0; }
+.ps-field { flex: 1 1 90px; font-size: 11px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--ink-2); padding: 14px 0 3px; }
+.ps-field.wide { flex-basis: 100%; }
+.ps-grid { display: flex; flex-direction: column; gap: 8px; }
+.ps-grid-row { display: flex; break-inside: avoid; }
+.ps-cell { position: relative; flex: 1; border: 1px solid var(--line-2); border-left-width: 0; min-width: 0; }
+.ps-cell:first-child { border-left-width: 2px; border-left-color: var(--ink-2); }
+.ps-cell.vib { border-left: 2px solid var(--ink-2); }
+.ps-cell:last-child { border-right: 2px solid var(--ink-2); }
+.ps-cell-note { height: 30px; }
+.ps-cell-lyric { height: 14px; border-top: 1px dashed var(--line); }
+.ps-mark { position: absolute; top: -15px; left: 2px; font-size: 11px; font-weight: 800; color: var(--accent); }
+.ps-grid-row:first-child { margin-top: 14px; }
+.ps-staves { display: flex; flex-direction: column; gap: 16px; }
+.ps-stave { width: 100%; height: 62px; break-inside: avoid; }
+.ps-stave line { stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* songbook */
+.ps-cover { min-height: 60%; justify-content: flex-start; padding-top: 18%; }
+.ps-booktitle { font-family: var(--serif); font-size: 40px; font-weight: 800; margin: 0; color: var(--ink); }
+.ps-contents { margin: 28px 0 0; padding-left: 22px; font-size: 14px; line-height: 2; color: var(--ink); }
+.ps-contents li { display: flex; gap: 8px; }
+.ps-dots { flex: 1; border-bottom: 1px dotted var(--line-2); margin-bottom: 8px; }
+
+/* screen-only picker for the book */
+.book-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.book-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+.book-item:hover { background: var(--bg-2); }
+.book-item input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* ---------------- booklet ---------------- */
+
+/* Print → Pages: real pages (Booklet.jsx usePages) + the zoom bar shared with the booklet */
+.pg-main { background: var(--bg-2); border-radius: 16px; }
+.pv-bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+.pg-cols.fit .pv-bar { position: sticky; top: 0; } /* pinned inside the scrolling panel only (phones: it'd hide under the top bar) */
+.pv-zoom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pv-pct { min-width: 46px; text-align: center; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.pv-zoom .seg button { font-size: 12.5px; padding: 6px 10px; }
+.pv-pages { display: flex; flex-wrap: wrap; justify-content: center; justify-content: safe center; align-items: flex-start; gap: 18px; padding: 16px; }
+.pv-fig { margin: 0; }
+.pv-page { position: relative; background: #fff; overflow: hidden; color: var(--ink); }
+.pv-pages .pv-page { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); }
+.pv-num { position: absolute; left: 0; right: 0; text-align: center; font-size: 9px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bk-ink .ps-newpage { break-before: auto; }
+:is(.print-paper, .bk-ink) .ss-hint { display: none; }
+/* on paper nothing of a staff may be clipped (a fallback music font draws a bigger clef) */
+:is(.print-paper, .bk-ink) :is(.staff-wrap, .staff-svg) { overflow: visible; } /* "Tap a note to hear it" is for the screen */ /* pages are cut by the pagination, not by the browser */
+/* choosing lines to leave out */
+.pv-pickbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pv-pickbar .chip { display: inline-flex; align-items: center; gap: 6px; }
+.pv-pick .bk-art { cursor: pointer; }
+.pv-pick .bk-art :is(.n-line, .ss-system, .ps-head, .n-section-name, .song-staff > .small, .ps-legend, .ps-table, .ps-how, .ps-small, .ps-rule, .ps-grid-row, .ps-stave, p, li, h1, h2, h3):hover {
+  outline: 2px dashed var(--accent); outline-offset: 2px; background: rgba(220, 38, 38, 0.06);
+}
+.lo-row { gap: 10px; align-items: center; }
+.lo-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.pv-print { position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+.bk-view-note { margin-top: -4px; }
+
+/* off-screen: the measuring flows and the print-only sheet sides (laid out, never seen on screen).
+   fixed, not absolute: an absolute box this tall stretched the page into a long empty scroll */
+.bk-measure, .bk-print { position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+.bk-flow { position: relative; }
+.bk-art { display: flow-root; padding-bottom: 22px; }
+.bk-win { position: relative; height: 100%; overflow: hidden; }
+
+/* a sheet side = two booklet pages side by side; a page = margins + body window */
+.bk-side { position: relative; display: flex; background: #fff; overflow: hidden; }
+.bk-half { position: relative; width: 50%; height: 100%; }
+.bk-page { position: relative; width: 100%; height: 100%; background: #fff; color: var(--ink); overflow: hidden; }
+.bk-body { position: absolute; }
+.bk-num { position: absolute; font-size: 10px; font-weight: 700; line-height: 1; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bk-run { position: absolute; font-size: 8.5px; line-height: 1; letter-spacing: 0.3px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-fold { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 0.3mm dotted rgba(0, 0, 0, 0.35); }
+.bk-mark { position: absolute; left: 50%; width: 0; height: 5mm; border-left: 0.25mm solid #000; margin-left: -0.125mm; }
+.bk-mark.t { top: 2.5mm; }
+.bk-mark.b { bottom: 2.5mm; }
+.bk-sig { position: absolute; bottom: 2.6mm; left: calc(50% + 1.6mm); font-size: 6.5px; line-height: 1; color: #888; }
+
+/* inside pages: notes lines, contents */
+.bk-h { font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.bk-lines .ps-rule { height: 26px; }
+.bk-toc { list-style: none; margin: 10px 0 0; padding: 0; }
+.bk-toc li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 14px; color: var(--ink); }
+.bk-toc-i { flex: none; width: 20px; text-align: right; font-size: 11px; font-weight: 700; color: var(--muted); }
+.bk-toc-t { min-width: 0; font-weight: 700; }
+.bk-toc-t em { font-style: normal; font-weight: 500; color: var(--ink-2); }
+.bk-toc-t small { margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--muted); }
+.bk-toc-dots { flex: 1; min-width: 14px; border-bottom: 1px dotted var(--line-2); }
+.bk-toc-n { flex: none; min-width: 18px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* back cover info */
+.bk-backinfo { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 10px; line-height: 1.6; color: var(--ink-2); }
+.bk-backinfo .violin-emblem { height: 22mm; width: auto; margin-bottom: 3mm; }
+.bi-title { font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--ink); }
+.bi-made { margin-top: 3mm; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+/* violin emblem (line art; B&W safe) */
+.violin-emblem { display: block; overflow: visible; }
+.violin-emblem .ve-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.violin-emblem .ve-thin { fill: none; stroke: var(--ink-2); stroke-width: 0.7; }
+.violin-emblem .ve-string { stroke: var(--ink-2); stroke-width: 0.45; }
+.violin-emblem .ve-fill { fill: var(--emblem-fill); stroke: none; }
+.violin-emblem .ve-dot { fill: var(--ink); stroke: none; }
+.violin-emblem .ve-tail { fill: var(--ink); }
+
+/* covers — sizes scale with the page width via --u (1 = A5) */
+.bk-cover { position: absolute; inset: 0; overflow: hidden; text-align: center; color: var(--ink); }
+.bk-cover .cv-in { position: absolute; inset: calc(17mm * var(--u)) calc(15mm * var(--u)); display: flex; flex-direction: column; align-items: center; }
+.cv-kicker { font-size: calc(9.5px * var(--u)); font-weight: 800; letter-spacing: calc(3px * var(--u)); text-transform: uppercase; color: var(--accent); }
+.cv-title { margin: calc(4mm * var(--u)) 0 0; font-family: var(--serif); font-size: calc(30px * var(--u)); font-weight: 800; line-height: 1.12; letter-spacing: -0.3px; color: var(--ink); overflow-wrap: anywhere; }
+.cv-sub { margin-top: calc(3mm * var(--u)); font-family: var(--serif); font-style: italic; font-size: calc(12.5px * var(--u)); color: var(--ink-2); }
+.cv-emblem { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: calc(7mm * var(--u)) 0; }
+.cv-emblem .violin-emblem { height: 100%; max-height: calc(88mm * var(--u)); width: auto; }
+.cv-name { width: 70%; }
+.cv-name-text { min-height: 1.35em; font-family: var(--serif); font-size: calc(16px * var(--u)); font-weight: 600; color: var(--ink); }
+.cv-name:not(.has) .cv-name-text { border-bottom: 0.3mm solid var(--ink-2); }
+.cv-name-label { margin-top: 1.2mm; font-size: calc(7.5px * var(--u)); letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.cv-date { margin-top: calc(2.5mm * var(--u)); font-size: calc(10px * var(--u)); letter-spacing: 0.5px; color: var(--muted); }
+
+.cv-classic .cv-frame { position: absolute; inset: calc(8mm * var(--u)); border: 0.6mm solid var(--ink); }
+.cv-classic .cv-frame::after { content: ""; position: absolute; inset: 1.3mm; border: 0.2mm solid var(--ink); }
+.cv-classic .cv-in { padding-top: calc(6mm * var(--u)); }
+.cv-orn { display: flex; align-items: center; gap: 2.2mm; width: 42%; margin-top: calc(4mm * var(--u)); }
+.cv-orn span { flex: 1; border-top: 0.25mm solid var(--ink-2); }
+.cv-orn i { width: 2.2mm; height: 2.2mm; transform: rotate(45deg); border: 0.3mm solid var(--accent); }
+
+.cv-modern { text-align: left; }
+.cv-modern .cv-bar { position: absolute; left: 0; top: calc(12mm * var(--u)); bottom: calc(12mm * var(--u)); width: calc(5mm * var(--u)); background: var(--ink); }
+.cv-modern .cv-in { inset: calc(20mm * var(--u)) calc(14mm * var(--u)) calc(16mm * var(--u)) calc(17mm * var(--u)); align-items: flex-start; }
+.cv-modern .cv-kicker { color: var(--ink-2); }
+.cv-modern .cv-title { font-size: calc(36px * var(--u)); line-height: 1.05; letter-spacing: -0.8px; max-width: 92%; }
+.cv-modern .cv-sub { font-style: normal; font-family: var(--sans); font-weight: 600; letter-spacing: 0.3px; }
+.cv-modern .cv-name { width: 62%; }
+.cv-modern .cv-art { position: absolute; right: calc(-6mm * var(--u)); bottom: calc(22mm * var(--u)); height: 58%; transform: rotate(-22deg); transform-origin: 60% 60%; }
+.cv-modern .cv-art .violin-emblem { height: 100%; width: auto; }
+.cv-modern .cv-art .ve-line { stroke-width: 1.1; }
+
+.cv-minimal .cv-in { padding-top: calc(10mm * var(--u)); }
+.cv-minimal .cv-kicker { color: var(--muted); }
+.cv-minimal .cv-rule { width: 28%; margin: calc(6mm * var(--u)) 0; border-top: 0.3mm solid var(--ink); }
+.cv-minimal .cv-title { margin: 0; font-weight: 700; font-size: calc(28px * var(--u)); }
+.cv-minimal .cv-emblem .violin-emblem { max-height: calc(46mm * var(--u)); }
+
+/* ---- full-colour covers (Raag · Score · Night). Colours are tokens so Black & white turns them into line art ---- */
+.bk-cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cv-title { white-space: pre-line; } /* the Title box takes Enter for a new line */
+
+/* Raag: indigo + gold — lotus mandala with the seven swaras, filigree corners, double frame */
+.cv-raag {
+  --cv-bg: #18234f; --cv-bg-2: #24346f; --gold: #d8ad5b; --gold-2: #f0d699; --cream: #f7efdd; --gold-fill: rgba(216, 173, 91, 0.16);
+  background: radial-gradient(120% 85% at 50% 48%, var(--cv-bg-2) 0%, var(--cv-bg) 62%, #10183a 100%); color: var(--cream);
+}
+.cv-raag .cv-frame { position: absolute; inset: calc(7mm * var(--u)); border: calc(0.45mm * var(--u)) solid var(--gold); }
+.cv-raag .cv-frame::after { content: ""; position: absolute; inset: calc(1.4mm * var(--u)); border: calc(0.2mm * var(--u)) solid var(--gold); opacity: 0.7; }
+.cv-corner { position: absolute; width: calc(15mm * var(--u)); height: calc(15mm * var(--u)); }
+.cv-corner.tl { left: calc(4.6mm * var(--u)); top: calc(4.6mm * var(--u)); }
+.cv-corner.tr { right: calc(4.6mm * var(--u)); top: calc(4.6mm * var(--u)); transform: scaleX(-1); }
+.cv-corner.bl { left: calc(4.6mm * var(--u)); bottom: calc(4.6mm * var(--u)); transform: scaleY(-1); }
+.cv-corner.br { right: calc(4.6mm * var(--u)); bottom: calc(4.6mm * var(--u)); transform: scale(-1, -1); }
+.co-line { fill: none; stroke: var(--gold); stroke-width: 1.6; }
+.co-thin { fill: none; stroke: var(--gold); stroke-width: 0.7; }
+.co-gem { fill: var(--gold-2); }
+.cv-raag .cv-in { inset: calc(20mm * var(--u)) calc(17mm * var(--u)) calc(17mm * var(--u)); }
+.cv-raag .cv-kicker { color: var(--gold); }
+.cv-raag .cv-title { color: var(--cream); font-size: calc(29px * var(--u)); }
+.cv-raag .cv-orn span { border-top-color: var(--gold); }
+.cv-raag .cv-orn i { border-color: var(--gold-2); }
+.cv-raag .cv-sub { color: var(--cream); opacity: 0.82; }
+.cv-raag .cv-emblem { padding: calc(5mm * var(--u)) 0; }
+.cv-mandala { height: 100%; max-height: calc(82mm * var(--u)); width: auto; overflow: visible; }
+.md-line { fill: none; stroke: var(--gold); stroke-width: 1.1; }
+.md-thin { fill: none; stroke: var(--gold); stroke-width: 0.5; opacity: 0.85; }
+.md-ring { fill: var(--gold-fill); stroke: var(--gold); stroke-width: 0.7; }
+.md-swara { font-family: var(--serif); font-size: 7.4px; font-weight: 700; letter-spacing: 0.4px; fill: var(--gold-2); }
+.md-gem { fill: var(--gold); }
+.md-leaf { fill: var(--gold-fill); stroke: var(--gold); stroke-width: 0.6; }
+.md-lotus { fill: var(--gold-fill); stroke: var(--gold-2); stroke-width: 0.9; }
+.md-lotus.back { fill: var(--gold-fill-2, rgba(216, 173, 91, 0.28)); stroke: var(--gold); stroke-width: 0.5; }
+.md-vein { stroke: var(--gold); stroke-width: 0.45; opacity: 0.8; }
+.md-inner { fill: var(--gold); opacity: 0.9; }
+.md-bindu { fill: var(--gold-2); }
+.md-core { fill: var(--cv-bg); }
+.cv-raag .cv-name-text { color: var(--cream); }
+.cv-raag .cv-name:not(.has) .cv-name-text { border-bottom-color: var(--gold); }
+.cv-raag :is(.cv-name-label, .cv-date) { color: var(--gold); }
+
+/* Score: parchment, one big staff across the page with the clef and a fading phrase */
+.cv-score {
+  --paper: #f4ead6; --sepia: #2b1d14; --oxblood: #8a2c1f; --staff: #6d5a46;
+  text-align: left; color: var(--sepia);
+  background: radial-gradient(130% 95% at 45% 40%, #faf3e4 0%, var(--paper) 55%, #e6d6b8 100%);
+}
+.cv-score .cv-in { inset: calc(22mm * var(--u)) calc(16mm * var(--u)) auto; align-items: flex-start; }
+.cv-score .cv-kicker { color: var(--oxblood); }
+.cv-score .cv-title { color: var(--sepia); font-size: calc(36px * var(--u)); line-height: 1.04; letter-spacing: -0.6px; margin-top: calc(5mm * var(--u)); }
+.cv-score .cv-rule { width: calc(24mm * var(--u)); margin: calc(6mm * var(--u)) 0 0; border-top: calc(0.8mm * var(--u)) solid var(--oxblood); }
+.cv-score .cv-sub { margin-top: calc(4mm * var(--u)); color: var(--sepia); opacity: 0.8; }
+.cv-staffband { position: absolute; left: 0; right: 0; top: 50%; }
+.cv-grandstaff { display: block; width: 100%; height: auto; overflow: visible; }
+.gs-line { stroke: var(--staff); stroke-width: 0.7; }
+.gs-clef { font-family: var(--music); fill: var(--oxblood); }
+.gs-head { fill: var(--sepia); }
+.gs-stem { stroke: var(--sepia); stroke-width: 1; }
+.gs-swara { font-family: var(--sans); font-weight: 800; font-size: 6.2px; letter-spacing: 0.3px; fill: var(--oxblood); }
+.cv-foot { position: absolute; left: calc(16mm * var(--u)); right: calc(16mm * var(--u)); bottom: calc(15mm * var(--u)); }
+.cv-score .cv-name { width: 64%; }
+.cv-score .cv-name:not(.has) .cv-name-text { border-bottom-color: var(--sepia); }
+.cv-score :is(.cv-name-label, .cv-date) { color: var(--staff); }
+
+/* Night: navy sky, stars, the violin in gold */
+.cv-night {
+  --sky: #0c1532; --sky-2: #1b2b5c; --gold: #dcb469; --cream: #f6eedc;
+  background: linear-gradient(180deg, #0a1129 0%, var(--sky) 45%, var(--sky-2) 100%); color: var(--cream);
+}
+.cv-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cv-stars .st { fill: #fff7df; opacity: 0.7; }
+.cv-stars .st.big { fill: var(--gold); opacity: 0.95; }
+.cv-moon { position: absolute; right: calc(16mm * var(--u)); top: calc(14mm * var(--u)); width: calc(11mm * var(--u)); height: calc(11mm * var(--u)); border-radius: 50%;
+  box-shadow: calc(-2.6mm * var(--u)) calc(1.4mm * var(--u)) 0 0 var(--gold); transform: rotate(-12deg); }
+.cv-night .cv-in { inset: calc(26mm * var(--u)) calc(16mm * var(--u)) calc(16mm * var(--u)); }
+.cv-night .cv-kicker { color: var(--gold); }
+.cv-night .cv-title { color: var(--cream); font-size: calc(31px * var(--u)); }
+.cv-night .cv-sub { color: var(--cream); opacity: 0.78; }
+.cv-night .violin-emblem { height: 100%; max-height: calc(92mm * var(--u)); width: auto; filter: drop-shadow(0 0 calc(3mm * var(--u)) rgba(220, 180, 105, 0.25)); }
+.cv-night .violin-emblem .ve-line { stroke: var(--gold); }
+.cv-night .violin-emblem :is(.ve-thin, .ve-string) { stroke: var(--gold); opacity: 0.85; }
+.cv-night .violin-emblem .ve-fill { fill: rgba(220, 180, 105, 0.12); }
+.cv-night .violin-emblem :is(.ve-dot, .ve-tail) { fill: var(--gold); }
+.cv-night .cv-name-text { color: var(--cream); }
+.cv-night .cv-name:not(.has) .cv-name-text { border-bottom-color: var(--gold); }
+.cv-night :is(.cv-name-label, .cv-date) { color: var(--gold); }
+
+/* Black & white: the same designs as line art on white */
+.bw :is(.cv-raag, .cv-score, .cv-night) {
+  background: #fff; color: #000;
+  --gold: #000; --gold-2: #000; --cream: #000; --gold-fill: rgba(0, 0, 0, 0.05); --gold-fill-2: rgba(0, 0, 0, 0.1); --cv-bg: #fff;
+  --sepia: #000; --oxblood: #000; --staff: #333;
+}
+.bw .cv-stars, .bw .cv-moon { display: none; }
+.bw .cv-night .violin-emblem { filter: none; }
+
+/* sargam + staff in one printout: clear space before the staff part (user, 2026-11-24) */
+.ps-gap { height: 0; border-top: 0.3mm solid var(--line); margin: var(--staff-gap, 7mm) 0 3mm; }
+.ps-gap.plain { border-top-color: transparent; }
+
+/* back covers: sargam chart, practice log */
+.bk-chart { font-size: 10px; color: var(--ink); }
+.bk-chart .bk-h { font-family: var(--serif); font-size: 15px; font-weight: 800; }
+.bk-chart table { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+.bk-chart th { text-align: left; font-size: 8.5px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); border-bottom: 0.3mm solid var(--ink); padding: 1.2mm 1.5mm; }
+.bk-chart td { border-bottom: 0.2mm solid var(--line-2); padding: 1.5mm; }
+.bc-sw { font-weight: 800; font-size: 12px; width: 11%; }
+.bc-note { font-weight: 700; }
+.bc-foot { margin-top: 2.5mm; font-size: 8.5px; color: var(--muted); }
+.bk-plog td { height: 8.5mm; }
+.bk-plog th:nth-child(3), .bk-plog th:nth-child(5) { width: 32%; }
+
+/* screen: two columns on wide screens, scaled previews */
+.bk-cols { display: flex; flex-direction: column; gap: 14px; }
+.bk-controls { min-width: 0; }
+.bk-main { min-width: 0; }
+.bk-stage { display: flex; flex-wrap: wrap; justify-content: center; justify-content: safe center; align-items: flex-start; gap: 16px; padding: 14px 10px; border-radius: 16px; background: var(--bg-2); overflow-x: auto; }
+.bk-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bk-fig figcaption { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+.bk-scaled { flex: none; }
+.bk-spread { display: flex; width: 100%; height: 100%; background: none; }
+.bk-spread .bk-half:not(.empty) { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+.bk-spread .bk-half.empty { visibility: hidden; }
+.bk-spread .bk-half:not(.empty) + .bk-half:not(.empty) .bk-page { background: linear-gradient(to right, rgba(0, 0, 0, 0.07), transparent 7%) #fff; }
+.bk-side.screen { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+.bk-guide b { font-weight: 800; }
+.bk-guide > summary { display: flex; align-items: baseline; gap: 10px; list-style: none; cursor: pointer; }
+.bk-guide > summary::-webkit-details-marker { display: none; }
+.bk-guide-toggle { flex: none; white-space: nowrap; }
+.bk-guide-toggle::after { content: " ▾"; }
+.bk-guide:not([open]) .bk-guide-toggle::after { content: " ▸"; }
+.card.bk-guide > :not(summary) { margin-top: 10px; margin-bottom: 0; }
+.bk-tip { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(245, 165, 36, 0.12); }
+.bk-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.55; }
+.linklike { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; cursor: pointer; }
+@media (min-width: 1100px) {
+  .bk-cols { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .bk-main { position: sticky; top: 72px; max-height: calc(100vh - 84px); overflow-y: auto; padding-right: 2px; overscroll-behavior: contain; }
+  /* a height-capped flex column would SHRINK its children (and the stage clips) instead of scrolling */
+  .bk-main > * { flex-shrink: 0; }
+}
+
+/* songbook builder */
+.bb-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.bb-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: var(--bg-2); }
+.bb-item.dragging { opacity: 0.45; }
+.bb-item.over { border-color: var(--accent); }
+.bb-grip { cursor: grab; user-select: none; font-size: 16px; color: var(--muted); }
+.bb-n { width: 18px; text-align: right; font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+.bb-text { display: flex; flex-direction: column; font-size: 14px; }
+.bb-text > b { overflow-wrap: anywhere; }
+.bb-btn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 15px; cursor: pointer; }
+.bb-btn:disabled { opacity: 0.35; cursor: default; }
+.bb-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bb-filters select { width: 100%; min-width: 0; }
+.btn.danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.45); }
+
+@media print {
+  html, body, body.print-mode { background: #fff !important; }
+  body.print-mode .topbar, body.print-mode .nav, body.print-mode .fab, body.print-mode .toasts,
+  body.print-mode .no-print, body.print-mode .page-head, body.print-mode .timer-chip, body.print-mode .scrim, body.print-mode .sheet { display: none !important; }
+  body.print-mode .shell, body.print-mode main, body.print-mode .page { padding: 0 !important; margin: 0 !important; max-width: none !important; animation: none !important; gap: 0 !important; }
+  /* the shell's min-height: 100vh is a whole page in print — with the page margins it spilled a blank page 2 */
+  body.print-mode .shell, body.print-mode main, body.print-mode .page { min-height: 0 !important; }
+  body.print-mode .pg-main, body.print-mode .bk-main { position: static !important; max-height: none !important; overflow: visible !important; }
+  body.print-mode .pg-cols { height: auto !important; }
+  body.print-mode .print-stage { padding: 0; background: none; border-radius: 0; overflow: visible; }
+  body.print-mode .print-paper { zoom: 1 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; box-shadow: none !important; background-image: none !important; }
+  .ps-foot { display: none; }
+  /* booklet: only the sheet sides print, one per page */
+  body.print-mode .bk-measure { display: none !important; }
+  body.print-mode .bk-print { position: static !important; left: auto; visibility: visible; pointer-events: auto; }
+  .bk-print .bk-side { break-after: page; break-inside: avoid; }
+  .bk-print .bk-side:last-child { break-after: auto; }
+  /* pages: one printed page per preview page */
+  body.print-mode .pv-print { position: static !important; left: auto; visibility: visible; pointer-events: auto; }
+  .pv-print .pv-page { break-after: page; break-inside: avoid; }
+  .pv-print .pv-page:last-child { break-after: auto; }
+}
+/* wide print/booklet pages: the panels reach the bottom of the window — no floating record button there */
+@media screen {
+  body.print-mode .fab { display: none; }
+}
+@media screen and (min-width: 1100px) {
+  .shell:has(.pg-cols.fit, .bk-cols.fit) { padding-bottom: 16px !important; }
+}

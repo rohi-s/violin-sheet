@@ -1,0 +1,70 @@
+/* Lesson context bar on practice pages (components/Flow.jsx FromBar). */
+.from-bar {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 -4px;
+}
+.fb-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.fb-btn svg { flex: none; color: var(--accent); }
+.fb-btn:hover { border-color: var(--line-2); background: var(--card-2); }
+.fb-btn:active { transform: scale(0.98); }
+.fb-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fb-next {
+  justify-content: flex-end;
+  text-align: right;
+  border-color: rgba(245, 165, 36, 0.35);
+  background: rgba(245, 165, 36, 0.08);
+}
+.fb-next:hover { border-color: var(--accent); background: rgba(245, 165, 36, 0.14); }
+.fb-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fb-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fb-next .fb-kicker { color: var(--accent); }
+/* Phones: half the width each, so titles get up to two lines. */
+.fb-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* Tablets and up: two compact buttons at either end instead of halves. */
+@media (min-width: 640px) {
+  .fb-btn { flex: 0 1 auto; max-width: calc(50% - 4px); }
+  .fb-next { margin-left: auto; }
+  .fb-kicker { letter-spacing: 1.1px; }
+  .fb-title { display: block; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+@media print {
+  .from-bar { display: none !important; }
+}

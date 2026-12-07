@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Violin Sheet</string>
+    <string name="capture_name">Capture</string>
+    <!-- The app is served by the always-on home hub (Tailscale Serve, HTTPS). -->
+    <string name="app_url">https://your-hub.your-tailnet.ts.net</string>
+</resources>

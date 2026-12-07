@@ -1,0 +1,54 @@
+/* ============ Western note entry (song editor, Songs.jsx) ============ */
+
+.ne-fields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) auto; gap: 10px; align-items: end; }
+.ne-fields .chip { margin-bottom: 3px; white-space: nowrap; }
+@media (max-width: 459.98px) {
+  .ne-fields { grid-template-columns: minmax(0, 1fr) 92px; }
+  .ne-fields .chip { grid-column: 1 / -1; justify-self: end; margin-bottom: 0; }
+}
+
+.ne-split { display: flex; flex-direction: column; gap: 12px; }
+.ne-text { font-family: ui-monospace, Menlo, monospace; font-size: 15px; line-height: 1.55; min-height: 150px; }
+.ne-help { line-height: 1.75; }
+.ne-music { font-family: var(--music); }
+
+/* errors / hints: each one jumps to its place in the text */
+.ne-msgs { display: flex; flex-direction: column; gap: 4px; }
+.ne-msg { background: none; border: 0; padding: 2px 0; margin: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* live staff */
+.ne-preview { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--bg-2); }
+.ne-preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+.ne-label-chips { padding: 0; }
+.ne-label-chips .chip { padding: 4px 10px; font-size: 12px; }
+.ne-systems { position: relative; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+.ne-staff { position: relative; }
+.ne-staff .staff-note { cursor: pointer; }
+.ne-barno { position: absolute; left: 8px; top: 3px; z-index: 1; font: 800 10px var(--serif); color: #6b6255; pointer-events: none; }
+.ne-empty { padding: 22px 8px; text-align: center; }
+
+/* tap palette (shares .keypad / .key looks with the swara keypad) */
+.ne-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ne-row-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ne-key { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 3px 2px; min-height: 46px; }
+.ne-key .ne-g { font-size: 18px; }
+.ne-key small { font: 700 10px ui-monospace, Menlo, monospace; color: var(--muted); white-space: nowrap; }
+.ne-key.ne-note .ne-g { font-family: var(--serif); font-size: 20px; }
+.ne-key.ne-music .ne-g { font-family: var(--music); font-size: 21px; line-height: 1.1; }
+.ne-key.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ne-key.on small { color: var(--accent-ink); }
+
+/* phones/tablets with the palette open: staff, text and palette share the screen */
+@media (max-width: 1099.98px) {
+  .ne-split.pad-on .ne-systems { max-height: 230px; }
+  .ne-split.pad-on .ne-text { min-height: 100px; }
+}
+
+/* wide screens: text + palette on the left, the staff stays in view on the right */
+@media (min-width: 1100px) {
+  .ne-split { display: grid; grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+  .ne-input { order: -1; }
+  .ne-view { position: sticky; top: 84px; }
+  .ne-systems { max-height: calc(100vh - 220px); }
+  .ne-text { min-height: 260px; }
+}
